@@ -8,15 +8,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
 
 // Hands-on 2: Passing Data via Arguments
 // Tugas: dari daftar item di Home, kirim `itemId` sebagai argumen route ke
 // Detail, lalu tampilkan item yang sesuai.
+// Tantangan: memakai rute bertipe (@Serializable) + toRoute().
+
+@Serializable
+private object HomeRoute
+
+@Serializable
+private data class DetailRoute(val itemId: Int)
 
 private data class Item(val id: Int, val nama: String)
 
@@ -30,14 +37,11 @@ private val daftarItem = listOf(
 fun Handson2Screen() {
     val navController = rememberNavController()
 
-    NavHost(navController, startDestination = "home") {
-        composable("home") { HomeListScreen(navController) }
-        composable(
-            route = "detail/{itemId}",
-            arguments = listOf(navArgument("itemId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val itemId = backStackEntry.arguments?.getInt("itemId") ?: -1
-            DetailItemScreen(navController, itemId)
+    NavHost(navController, startDestination = HomeRoute) {
+        composable<HomeRoute> { HomeListScreen(navController) }
+        composable<DetailRoute> { backStackEntry ->
+            val detail = backStackEntry.toRoute<DetailRoute>()
+            DetailItemScreen(navController, detail.itemId)
         }
     }
 }
@@ -48,7 +52,7 @@ private fun HomeListScreen(navController: NavHostController) {
         Text("Daftar Item")
         daftarItem.forEach { item ->
             Button(onClick = {
-                navController.navigate("detail/${item.id}")
+                navController.navigate(DetailRoute(item.id))
             }) {
                 Text(item.nama)
             }
