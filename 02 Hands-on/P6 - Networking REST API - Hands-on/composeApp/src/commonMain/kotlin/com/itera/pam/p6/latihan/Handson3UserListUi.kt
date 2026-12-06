@@ -51,7 +51,7 @@ fun Handson3Screen() {
             }
 
             is UiState.Error -> {
-                Text("Error: ${s.message}", color = Color.Red)
+                Text(s.message, color = Color.Red)
                 Button(onClick = { scope.launch { holder.load() } }) {
                     Text("Coba Lagi")
                 }

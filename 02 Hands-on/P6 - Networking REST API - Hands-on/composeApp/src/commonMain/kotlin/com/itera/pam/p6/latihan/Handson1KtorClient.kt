@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.call.body
@@ -33,6 +34,11 @@ data class RemoteUser(
 
 // ignoreUnknownKeys karena response asli punya banyak field lain (address, phone, dll)
 val client: HttpClient = HttpClient {
+    // expectSuccess: kode 4xx/5xx dilempar sebagai exception (dipakai pesanUntuk)
+    expectSuccess = true
+    install(HttpTimeout) {
+        requestTimeoutMillis = 10_000
+    }
     install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true })
     }
