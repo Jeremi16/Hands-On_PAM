@@ -9,6 +9,9 @@ local.properties
 captures/
 .cxx/
 
+# Berkas database lokal dari driver desktop
+*.db
+
 # Solusi hands-on (jawaban) — tidak ikut di-commit, mahasiswa hanya dapat soal latihan
 solusi/
 *-solusi/
